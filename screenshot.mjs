@@ -2,7 +2,12 @@ import puppeteer from 'puppeteer';
 
 const source = 'https://letterboxd-embed.lrsayed.workers.dev/?username=abusayed';
 const output = process.argv[2] ?? 'film.jpg';
-const browser = await puppeteer.launch({ pipe: true });
+const inGitHubActions = process.env.GITHUB_ACTIONS === 'true';
+const browser = await puppeteer.launch({
+  pipe: true,
+  dumpio: inGitHubActions,
+  args: inGitHubActions ? ['--no-sandbox', '--disable-setuid-sandbox'] : [],
+});
 
 try {
   const page = await browser.newPage();
