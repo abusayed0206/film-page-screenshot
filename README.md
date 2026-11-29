@@ -1,6 +1,10 @@
 ## Letterboxd Poster 🎬
 
-This project fetches Letterboxd RSS feeds, processes them through a Cloudflare Worker, and returns the result as a poster-style webpage and image.
+This project is archived. Use [PosterBoi](https://lb.sayed.app/u/abusayed) to see the current poster wall and download it as a PNG. The maintained source lives in the [PosterBoi repository](https://github.com/abusayed0206/posterboi).
+
+The daily screenshot job has ended. The [last published JPEG](https://letterboxd.sayed.app/film.jpg) is available as a snapshot.
+
+This project fetched Letterboxd RSS feeds through a Cloudflare Worker and captured the resulting poster grid as an image.
 
 ---
 
@@ -13,23 +17,23 @@ This project fetches Letterboxd RSS feeds, processes them through a Cloudflare W
 
 ---
 
-### How It Works
+### How It Worked
 
 1. **Automated Screenshot:**  
-   A [GitHub Actions](.github/workflows/screenshot.yml) workflow uses Puppeteer to capture a screenshot of the Letterboxd poster webpage once a day.
+   A [GitHub Actions](.github/workflows/screenshot.yml) workflow used Puppeteer to capture the poster grid once a day.
 
 2. **Automatic Push:**  
-   The screenshot (`film.jpg`) and `index.html` are committed and pushed to this repository by the workflow.
+   The workflow committed the screenshot (`film.jpg`) and its timestamp in `index.html`.
 
 3. **Instant Static Deployment:**  
-   [Cloudflare Pages](https://pages.cloudflare.com/) watches this repo and instantly updates the hosted site and image on every push.
+   [Cloudflare Pages](https://pages.cloudflare.com/) published the updated site and image.
 
 ---
 
-### 🚀 Live Demo
+### Final Snapshot
 
 - **Poster image:**  
-  ![Daily Letterboxd Poster](https://letterboxdlrs.pages.dev/film.jpg)
+  ![Final Letterboxd poster snapshot](https://letterboxdlrs.pages.dev/film.jpg)
 
 - **Webpage with context:**  
   [https://letterboxdlrs.pages.dev/](https://letterboxdlrs.pages.dev/)
@@ -59,7 +63,7 @@ This project fetches Letterboxd RSS feeds, processes them through a Cloudflare W
 
 ### 📂 Files
 
-- `film.jpg` — The latest screenshot, updated daily.
+- `film.jpg` — The final screenshot.
 - `index.html` — Webpage displaying the screenshot with metadata.
 - `.github/workflows/screenshot.yml` — Automation workflow.
 - `package.json` — Puppeteer dependency.
