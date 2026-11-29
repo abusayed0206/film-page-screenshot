@@ -2,55 +2,41 @@ name: Generate, Commit, and Publish Screenshot
 
 on:
   schedule:
-    - cron: "0 0 * * *"  # Run daily at midnight UTC
+    - cron: "0 0 * * *"
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-poster-screenshot
 
 jobs:
   screenshot:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "lts/*"
+          node-version: 24
+          cache: npm
 
-      - name: Install dependencies
-        run: npm install puppeteer
-
-      - name: Capture screenshot using Puppeteer
+      - name: Install dependencies and Chrome
         run: |
-          echo "const puppeteer = require('puppeteer');
-          (async () => {
-            const browser = await puppeteer.launch({
-              args: ['--no-sandbox', '--disable-setuid-sandbox']
-            });
-            const page = await browser.newPage();
-            await page.setViewport({ width: 1920, height: 1080 });
-            await page.goto('https://letterboxd-embed.lrsayed.workers.dev/?username=abusayed', { waitUntil: 'networkidle0' });
-            await page.screenshot({ path: 'film.jpg', type: 'jpeg', quality: 100 });
-            await browser.close();
-          })();" > screenshot.js
-          node screenshot.js
+          npm ci --ignore-scripts
+          npx puppeteer browsers install chrome
 
-      - name: Update index.html date
+      - name: Capture screenshot
+        run: npm run screenshot
+
+      - name: Update date and publish
         run: |
-          # Get RFC 1123 UTC date
           DATE="$(date -u +"%a, %d %b %Y %H:%M:%S GMT")"
-          # Use sed for in-place replacement of the date in index.html
           sed -i -E "s|Last updated: .* GMT|Last updated: $DATE|g" index.html
-
-      - name: Configure git
-        run: |
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git config --global user.name "github-actions[bot]"
-
-      - name: Commit and push screenshot and index.html
-        run: |
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
           git add film.jpg index.html
-          git commit -m "Update screenshot and timestamp on $(date -u '+%Y-%m-%d')" || echo "No changes to commit"
-          git push
-
-      - name: Clean up
-        run: rm -f screenshot.js
+          if ! git diff --cached --quiet; then
+            git commit -m "Update screenshot and timestamp on $(date -u '+%Y-%m-%d')"
+            git push
+          fi
